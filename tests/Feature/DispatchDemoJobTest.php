@@ -2,15 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\ExampleQueueJob;
+use App\Observability\MetricStore;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
-use App\Jobs\ExampleQueueJob;
 
 class DispatchDemoJobTest extends TestCase
 {
     public function test_demo_job_can_be_queued(): void
     {
         Queue::fake();
+        $this->mock(MetricStore::class);
 
         $response = $this->postJson('/api/jobs');
 
