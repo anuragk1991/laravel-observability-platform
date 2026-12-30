@@ -17,6 +17,8 @@ services:
       CACHE_STORE: redis
       QUEUE_CONNECTION: redis
       LOG_CHANNEL: stderr
+    volumes:
+      - ./.env:/var/www/html/.env
     depends_on:
       postgres:
         condition: service_healthy
