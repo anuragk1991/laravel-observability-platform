@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DatabaseProbeController;
 use App\Http\Controllers\DispatchDemoJobController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,3 +12,4 @@ Route::get('/health', function () {
 })->name('health');
 
 Route::post('/jobs', DispatchDemoJobController::class)->name('jobs.dispatch');
+Route::get('/diagnostics/database', DatabaseProbeController::class)->name('diagnostics.database');
