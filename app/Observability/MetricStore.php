@@ -22,7 +22,7 @@ class MetricStore
 
     public function increment(string $name, array $labels = [], float $amount = 1): void
     {
-        if (!isset(self::METRICS[$name]) || self::METRICS[$name][0] !== 'counter') {
+        if (! isset(self::METRICS[$name]) || self::METRICS[$name][0] !== 'counter') {
             return;
         }
 
@@ -31,7 +31,7 @@ class MetricStore
 
     public function setGauge(string $name, float $value, array $labels = []): void
     {
-        if (!isset(self::METRICS[$name]) || self::METRICS[$name][0] !== 'gauge') {
+        if (! isset(self::METRICS[$name]) || self::METRICS[$name][0] !== 'gauge') {
             return;
         }
 
@@ -46,7 +46,7 @@ class MetricStore
 
     public function observe(string $name, float $value, array $labels = []): void
     {
-        if (!isset(self::METRICS[$name]) || self::METRICS[$name][0] !== 'histogram') {
+        if (! isset(self::METRICS[$name]) || self::METRICS[$name][0] !== 'histogram') {
             return;
         }
 
