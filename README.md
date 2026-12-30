@@ -1,48 +1,30 @@
 # Laravel Observability Platform
 
-A containerised Laravel API with PostgreSQL and Redis, instrumented with Prometheus and visualised in Grafana. The project demonstrates application and infrastructure monitoring, alerting, load testing, and production troubleshooting workflows.
+A containerised Laravel API with PostgreSQL and Redis, instrumented with Prometheus and visualised in Grafana. It includes application RED metrics, database and queue instrumentation, infrastructure exporters, alerting, load-test scenarios and incident runbooks.
 
 ## Architecture
 
 ```text
-                         +-------------------+
-                         |       k6          |
-                         |   load testing    |
-                         +---------+---------+
-                                   |
-                                   v
-+---------+     +---------+   +----+-----+       +------------+
-| Browser | --> |  Nginx  |-->| Laravel |------>| PostgreSQL |
-+---------+     +---------+   |   API   |       +------------+
-                              +----+-----+
-                                   |
-                                   v
-                                +------+
-                                | Redis|
-                                +------+
+k6 --> Nginx --> Laravel API --> PostgreSQL
+                     |              |
+                     v              v
+                   Redis       Postgres Exporter
 
-+----------------+       +------------------+       +---------+
-| Node Exporter  | ----> |                  | ----> | Grafana |
-| cAdvisor       | ----> |    Prometheus    |       +---------+
-| Postgres       | ----> |                  |
-| Redis Exporter | ----> +--------+---------+
-+----------------+                 |
-                                   v
-                            +--------------+
-                            | Alertmanager |
-                            +--------------+
+Laravel /metrics, Node Exporter, cAdvisor,
+Postgres Exporter and Redis Exporter --> Prometheus --> Grafana
+                                                    |
+                                                    v
+                                               Alertmanager
 ```
 
 ## Technology
 
 - PHP 8.3 and Laravel 12
-- PostgreSQL 16
-- Redis 7
+- PostgreSQL 16 and Redis 7
 - Nginx and Docker Compose
-- Prometheus and Alertmanager
-- Grafana OSS
+- Prometheus, Alertmanager and Grafana OSS
 - Node Exporter, cAdvisor, PostgreSQL Exporter and Redis Exporter
-- k6 (load-testing scenarios will be added in a later milestone)
+- k6 for repeatable load testing
 
 ## Requirements
 
@@ -54,12 +36,6 @@ A containerised Laravel API with PostgreSQL and Redis, instrumented with Prometh
 No paid cloud services are required for the local development stack.
 
 ## Quick start
-
-1. Clone the repository.
-2. Copy the example environment file.
-3. Build and start the services.
-4. Generate an application key.
-5. Check the API and monitoring interfaces.
 
 ```bash
 git clone https://github.com/anuragk1991/laravel-observability-platform.git
@@ -77,11 +53,54 @@ The application service mounts your local `.env` file, so the generated key is p
 |---|---|---|
 | Laravel API | http://localhost:8080 | None |
 | API health | http://localhost:8080/api/health | None |
+| Prometheus metrics | http://localhost:8080/metrics | None |
 | Prometheus | http://localhost:9090 | None |
 | Grafana | http://localhost:3000 | admin / local-change-me |
 | Alertmanager | http://localhost:9093 | None |
 
 Change default passwords before exposing any service beyond your local machine. The monitoring interfaces are intended for local development and are not hardened for public deployment.
+
+## Metrics
+
+The application exposes Prometheus text format at `/metrics`.
+
+| Metric | Type | Description |
+|---|---|---|
+| `http_requests_total` | Counter | Request count by method, route template and status |
+| `http_request_duration_seconds` | Histogram | Request duration distribution |
+| `database_queries_total` | Counter | Query count by SQL operation |
+| `database_query_duration_seconds` | Histogram | Query duration by connection and operation |
+| `queue_jobs_started_total` | Counter | Jobs started by queue and job class |
+| `queue_jobs_processed_total` | Counter | Successfully processed jobs |
+| `queue_jobs_failed_total` | Counter | Failed jobs |
+| `queue_jobs_pending` | Gauge | Pending/reserved jobs on the default queue |
+
+Metrics are stored in Redis. Request and query metrics are best-effort: a Redis metrics write failure does not fail the business request. Queue depth is sampled when Prometheus scrapes the metrics endpoint.
+
+Route labels use route templates, not raw URLs. SQL text, user identifiers, request bodies and exception messages are never metric labels.
+
+## Dashboards and alerts
+
+Grafana provisions the Platform Overview dashboard automatically. It includes host CPU and memory, container CPU, database connections, Redis clients, request rate, server error rate, p95 latency, query volume and queue depth.
+
+Prometheus rules cover unavailable targets, host CPU, API 5xx rate, API p95 latency, queue failures, queue backlog and database query latency. Alertmanager is configured for local inspection; add a real receiver and secret management before using it for notifications.
+
+## Load testing
+
+Install [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) on the host, then run:
+
+```bash
+k6 run k6/health.js
+k6 run k6/mixed-api.js
+```
+
+Override the target when required:
+
+```bash
+BASE_URL=http://localhost:8080 k6 run k6/health.js
+```
+
+The scripts include staged virtual-user ramps and latency/error thresholds. Run them only against environments you own. They are examples, not capacity guarantees.
 
 ## Useful commands
 
@@ -99,31 +118,22 @@ To remove local data volumes as well:
 docker compose down --volumes
 ```
 
-## Current implementation
+## Troubleshooting exercises
 
-- Laravel application skeleton and JSON health endpoint
-- Containerised Nginx, PHP-FPM, PostgreSQL and Redis
-- Prometheus scrape configuration for host, container, PostgreSQL and Redis metrics
-- Grafana Prometheus datasource and dashboard provisioning
-- Initial platform alert rules and Alertmanager configuration
+See [docs/troubleshooting.md](docs/troubleshooting.md) for controlled Redis, PostgreSQL, application and CPU failure exercises, PromQL examples and recovery checks.
 
-## Development roadmap
+## Quality checks
 
-- [ ] Add application-level RED metrics (request rate, errors and duration)
-- [ ] Add queue and database instrumentation
-- [ ] Provision operational Grafana dashboards
-- [ ] Add alert rules for API errors, latency and queue backlog
-- [ ] Add k6 load and failure scenarios
-- [ ] Add automated test and static-analysis workflows
-- [ ] Document incident exercises and troubleshooting runbooks
+GitHub Actions runs Composer validation, dependency installation, Pint style checks and PHPUnit tests on pushes and pull requests to `main`.
 
 ## Engineering principles
 
 - Configuration is version-controlled and environment-driven.
 - Secrets and local environment files are excluded from Git.
 - Services use health checks and restart policies where appropriate.
-- Monitoring configuration is provisioned from files.
-- Load tests will be repeatable and parameterised.
+- Monitoring configuration and dashboards are provisioned from files.
+- Load tests are repeatable and parameterised.
+- Metrics avoid unbounded label cardinality and sensitive data.
 
 ## License
 
