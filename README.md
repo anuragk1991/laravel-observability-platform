@@ -69,7 +69,7 @@ docker compose up -d --build
 docker compose exec app php artisan key:generate
 ```
 
-The generated key is written to the container filesystem. For a persistent local setup, copy the generated value into your host `.env` file as `APP_KEY`, then recreate the application container.
+The application service mounts your local `.env` file, so the generated key is persisted on your machine.
 
 ### Local endpoints
 
