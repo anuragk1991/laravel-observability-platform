@@ -12,7 +12,9 @@ class DispatchDemoJobTest extends TestCase
     public function test_demo_job_can_be_queued(): void
     {
         Queue::fake();
-        $this->mock(MetricStore::class);
+        $metrics = $this->mock(MetricStore::class);
+        $metrics->expects('increment')->once();
+        $metrics->expects('observe')->once();
 
         $response = $this->postJson('/api/jobs');
 
