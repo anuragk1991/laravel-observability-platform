@@ -43,6 +43,7 @@ cd laravel-observability-platform
 cp .env.example .env
 docker compose up -d --build
 docker compose exec -u root app php artisan key:generate
+docker compose exec app php artisan migrate --force
 ```
 
 The application service mounts your local `.env` file, so the generated key is persisted on your machine.
