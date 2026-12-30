@@ -145,7 +145,7 @@ See [docs/architecture.md](docs/architecture.md) for topology, design decisions,
 
 ## Quality checks
 
-GitHub Actions runs Composer validation, dependency installation, Pint style checks, PHPStan/Larastan analysis and PHPUnit tests on pushes and pull requests to `main`.
+GitHub Actions validates the Composer manifest, installs the committed dependency lockfile, audits dependencies, runs Pint, PHPStan/Larastan and PHPUnit, then builds the complete Docker stack and runs end-to-end API, database, queue, metrics, exporter and monitoring-configuration checks on pushes and pull requests to `main`.
 
 ## Security and contribution
 
