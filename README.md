@@ -53,6 +53,7 @@ The application service mounts your local `.env` file, so the generated key is p
 |---|---|---|
 | Laravel API | http://localhost:8080 | None |
 | API health | http://localhost:8080/api/health | None |
+| Queue demo | POST http://localhost:8080/api/jobs | None |
 | Prometheus metrics | http://localhost:8080/metrics | None |
 | Prometheus | http://localhost:9090 | None |
 | Grafana | http://localhost:3000 | admin / local-change-me |
@@ -75,7 +76,7 @@ The application exposes Prometheus text format at `/metrics`.
 | `queue_jobs_failed_total` | Counter | Failed jobs |
 | `queue_jobs_pending` | Gauge | Pending/reserved jobs on the default queue |
 
-Metrics are stored in Redis. Request and query metrics are best-effort: a Redis metrics write failure does not fail the business request. Queue depth is sampled when Prometheus scrapes the metrics endpoint.
+Metrics are stored in Redis. Request and query metrics are best-effort: a Redis metrics write failure does not fail the business request. Queue depth is sampled when Prometheus scrapes the metrics endpoint. A Redis-backed queue worker is included in Docker Compose.
 
 Route labels use route templates, not raw URLs. SQL text, user identifiers, request bodies and exception messages are never metric labels.
 
@@ -84,6 +85,14 @@ Route labels use route templates, not raw URLs. SQL text, user identifiers, requ
 Grafana provisions the Platform Overview dashboard automatically. It includes host CPU and memory, container CPU, database connections, Redis clients, request rate, server error rate, p95 latency, query volume and queue depth.
 
 Prometheus rules cover unavailable targets, host CPU, API 5xx rate, API p95 latency, queue failures, queue backlog and database query latency. Alertmanager is configured for local inspection; add a real receiver and secret management before using it for notifications.
+
+To enqueue a sample job and watch the queue counters change:
+
+```bash
+curl -X POST http://localhost:8080/api/jobs
+```
+
+The worker processes the job and writes a structured log entry. Watch the `queue_jobs_started_total` and `queue_jobs_processed_total` series in Prometheus or Grafana.
 
 ## Load testing
 
