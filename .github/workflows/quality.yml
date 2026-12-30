@@ -34,6 +34,14 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
+      - name: Preserve resolved dependency lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: composer-lockfile
+          path: composer.lock
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Audit installed dependencies
         run: composer audit --no-interaction
 
