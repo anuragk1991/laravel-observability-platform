@@ -1,6 +1,6 @@
 SHELL := /bin/sh
 
-.PHONY: up down build logs ps config
+.PHONY: up down build logs ps config smoke
 
 up:
 	docker compose up -d --build
@@ -19,3 +19,6 @@ ps:
 
 config:
 	docker compose config --quiet
+
+smoke:
+	bash scripts/smoke-test.sh
