@@ -3,7 +3,12 @@
   "name": "anuragk1991/laravel-observability-platform",
   "type": "project",
   "description": "A Laravel API with production-oriented observability and monitoring.",
-  "keywords": ["laravel", "observability", "prometheus", "grafana"],
+  "keywords": [
+    "laravel",
+    "observability",
+    "prometheus",
+    "grafana"
+  ],
   "license": "MIT",
   "require": {
     "php": "^8.2",
@@ -16,7 +21,8 @@
     "laravel/pint": "^1.24",
     "mockery/mockery": "^1.6",
     "nunomaduro/collision": "^8.6",
-    "phpunit/phpunit": "^11.5"
+    "phpunit/phpunit": "^11.5",
+    "larastan/larastan": "^3.0"
   },
   "autoload": {
     "psr-4": {
@@ -41,7 +47,8 @@
       "@php artisan migrate --graceful --ansi"
     ],
     "test": "@php artisan test",
-    "lint": "@php vendor/bin/pint --test"
+    "lint": "@php vendor/bin/pint --test",
+    "analyze": "@php vendor/bin/phpstan analyse --no-progress --memory-limit=1G"
   },
   "config": {
     "optimize-autoloader": true,
