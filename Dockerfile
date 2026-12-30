@@ -4,17 +4,25 @@ RUN apk add --no-cache \
         bash \
         curl \
         git \
+        curl-dev \
         icu-dev \
+        libxml2-dev \
         libzip-dev \
+        oniguruma-dev \
         postgresql-dev \
         unzip \
     && docker-php-ext-install -j"$(nproc)" \
         bcmath \
+        curl \
+        dom \
         intl \
+        mbstring \
         opcache \
         pcntl \
         pdo_pgsql \
         pdo_sqlite \
+        xml \
+        xmlwriter \
         zip \
     && pecl install redis \
     && docker-php-ext-enable redis
