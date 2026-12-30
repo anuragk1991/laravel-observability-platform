@@ -54,6 +54,7 @@ The application service mounts your local `.env` file, so the generated key is p
 |---|---|---|
 | Laravel API | http://localhost:8080 | None |
 | API health | http://localhost:8080/api/health | None |
+| Database probe | http://localhost:8080/api/diagnostics/database | None |
 | Queue demo | POST http://localhost:8080/api/jobs | None |
 | Prometheus metrics | http://localhost:8080/metrics | None |
 | Prometheus | http://localhost:9090 | None |
@@ -110,7 +111,7 @@ Override the target when required:
 BASE_URL=http://localhost:8080 k6 run k6/health.js
 ```
 
-The scripts include staged virtual-user ramps and latency/error thresholds. Run them only against environments you own. They are examples, not capacity guarantees.
+The mixed scenario calls both the health and database-probe endpoints so the load generates HTTP and database metrics. The scripts include staged virtual-user ramps and latency/error thresholds. Run them only against environments you own. They are examples, not capacity guarantees.
 
 ## Useful commands
 
@@ -134,7 +135,7 @@ See [docs/troubleshooting.md](docs/troubleshooting.md) for controlled Redis, Pos
 
 ## Quality checks
 
-GitHub Actions runs Composer validation, dependency installation, Pint style checks and PHPUnit tests on pushes and pull requests to `main`.
+GitHub Actions runs Composer validation, dependency installation, Pint style checks, PHPStan/Larastan analysis and PHPUnit tests on pushes and pull requests to `main`.
 
 ## Engineering principles
 
