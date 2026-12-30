@@ -23,12 +23,14 @@ class RecordHttpMetrics
         $startedAt = hrtime(true);
 
         try {
-            return $next($request);
+            $response = $next($request);
+            $this->record($request, $response->getStatusCode(), $startedAt);
+
+            return $response;
         } catch (Throwable $exception) {
             $this->record($request, 500, $startedAt);
+
             throw $exception;
-        } finally {
-            // The response path records its actual status below.
         }
     }
 
@@ -39,13 +41,12 @@ class RecordHttpMetrics
             ? $route->uri()
             : 'unmatched';
 
-        $labels = [
+        $this->metrics->increment('http_requests_total', [
             'method' => $request->method(),
             'route' => '/'.ltrim($routeName, '/'),
             'status' => (string) $status,
-        ];
+        ]);
 
-        $this->metrics->increment('http_requests_total', $labels);
         $this->metrics->observe('http_request_duration_seconds', (hrtime(true) - $startedAt) / 1_000_000_000, [
             'method' => $request->method(),
             'route' => '/'.ltrim($routeName, '/'),
