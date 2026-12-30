@@ -23,13 +23,23 @@ export const options = {
 const baseUrl = __ENV.BASE_URL || 'http://localhost:8080';
 
 export default function () {
-  const response = http.get(`${baseUrl}/api/health`, {
+  const health = http.get(`${baseUrl}/api/health`, {
     headers: { Accept: 'application/json' },
     tags: { endpoint: 'health' },
   });
 
-  check(response, {
-    'health responds successfully': (r) => r.status === 200,
+  check(health, {
+    'health endpoint responds successfully': (r) => r.status === 200,
+  });
+
+  const database = http.get(`${baseUrl}/api/diagnostics/database`, {
+    headers: { Accept: 'application/json' },
+    tags: { endpoint: 'database-probe' },
+  });
+
+  check(database, {
+    'database probe responds successfully': (r) => r.status === 200,
+    'database probe reports healthy': (r) => r.json('database') === 'ok',
   });
 
   sleep(0.5);
