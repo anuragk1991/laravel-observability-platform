@@ -69,7 +69,7 @@ docker compose up -d --build
 docker compose exec app php artisan key:generate
 ```
 
-The application key is stored in the container environment only when supplied through Compose. For persistent local use, set the generated key in your local `.env` file and add `APP_KEY` to the app service environment in Compose.
+The generated key is written to the container filesystem. For a persistent local setup, copy the generated value into your host `.env` file as `APP_KEY`, then recreate the application container.
 
 ### Local endpoints
 
