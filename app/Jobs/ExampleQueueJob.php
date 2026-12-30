@@ -16,9 +16,7 @@ class ExampleQueueJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
-    public function __construct(public readonly string $jobId)
-    {
-    }
+    public function __construct(public readonly string $jobId) {}
 
     public function handle(): void
     {
