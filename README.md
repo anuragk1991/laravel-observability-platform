@@ -121,6 +121,7 @@ make down     # Stop containers (keep named volumes)
 make logs     # Follow service logs
 make ps       # Show container status
 make config   # Validate Compose configuration
+make smoke    # Run end-to-end checks against the running stack
 ```
 
 To remove local data volumes as well:
