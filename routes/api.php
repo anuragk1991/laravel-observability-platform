@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DispatchDemoJobController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', function () {
@@ -8,3 +9,5 @@ Route::get('/health', function () {
         'service' => config('app.name'),
     ]);
 })->name('health');
+
+Route::post('/jobs', DispatchDemoJobController::class)->name('jobs.dispatch');
