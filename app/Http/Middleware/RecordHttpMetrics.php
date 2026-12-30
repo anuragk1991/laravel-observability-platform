@@ -10,9 +10,7 @@ use Throwable;
 
 class RecordHttpMetrics
 {
-    public function __construct(private readonly MetricStore $metrics)
-    {
-    }
+    public function __construct(private readonly MetricStore $metrics) {}
 
     public function handle(Request $request, Closure $next): Response
     {
