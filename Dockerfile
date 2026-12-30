@@ -21,7 +21,6 @@ RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
         opcache \
         pcntl \
         pdo_pgsql \
-        pdo_sqlite \
         xml \
         xmlwriter \
         zip \
