@@ -13,8 +13,6 @@ jobs:
   quality:
     name: Code quality
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -29,15 +27,6 @@ jobs:
           extensions: bcmath, intl, pdo_sqlite, redis
           coverage: none
           tools: composer:v2
-
-      - name: Check for a committed dependency lockfile
-        id: lockfile
-        run: |
-          if [ -f composer.lock ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-          fi
 
       - name: Validate Composer manifest
         run: composer validate --no-check-publish
@@ -57,28 +46,6 @@ jobs:
       - name: Run tests
         run: composer test
 
-      - name: Commit the generated dependency lockfile
-        if: steps.lockfile.outputs.present == 'false' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin "${GITHUB_HEAD_REF}"
-          if git cat-file -e "FETCH_HEAD:composer.lock" 2>/dev/null; then
-            echo "A concurrent workflow has already committed composer.lock."
-            exit 0
-          fi
-          git add composer.lock
-          git commit -m "build: add Composer dependency lockfile"
-          git rebase FETCH_HEAD
-          if ! git push origin "HEAD:${GITHUB_HEAD_REF}"; then
-            git fetch origin "${GITHUB_HEAD_REF}"
-            if git cat-file -e "FETCH_HEAD:composer.lock" 2>/dev/null; then
-              echo "Another workflow committed the same lockfile first."
-              exit 0
-            fi
-            git rebase FETCH_HEAD
-            git push origin "HEAD:${GITHUB_HEAD_REF}"
-          fi
 
   integration:
     name: Docker integration
