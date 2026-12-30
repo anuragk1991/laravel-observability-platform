@@ -62,9 +62,23 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "${GITHUB_HEAD_REF}"
+          if git cat-file -e "FETCH_HEAD:composer.lock" 2>/dev/null; then
+            echo "A concurrent workflow has already committed composer.lock."
+            exit 0
+          fi
           git add composer.lock
           git commit -m "build: add Composer dependency lockfile"
-          git push origin "HEAD:${GITHUB_HEAD_REF}"
+          git rebase FETCH_HEAD
+          if ! git push origin "HEAD:${GITHUB_HEAD_REF}"; then
+            git fetch origin "${GITHUB_HEAD_REF}"
+            if git cat-file -e "FETCH_HEAD:composer.lock" 2>/dev/null; then
+              echo "Another workflow committed the same lockfile first."
+              exit 0
+            fi
+            git rebase FETCH_HEAD
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+          fi
 
   integration:
     name: Docker integration
