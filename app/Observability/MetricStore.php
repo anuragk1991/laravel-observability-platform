@@ -17,6 +17,7 @@ class MetricStore
         'queue_jobs_started_total' => ['counter', 'Queue jobs started by queue and job class.'],
         'queue_jobs_processed_total' => ['counter', 'Queue jobs completed successfully.'],
         'queue_jobs_failed_total' => ['counter', 'Queue jobs that failed.'],
+        'queue_jobs_pending' => ['gauge', 'Number of jobs currently waiting or reserved in a queue.'],
     ];
 
     public function increment(string $name, array $labels = [], float $amount = 1): void
@@ -26,6 +27,21 @@ class MetricStore
         }
 
         $this->write($name, $labels, $amount);
+    }
+
+    public function setGauge(string $name, float $value, array $labels = []): void
+    {
+        if (! isset(self::METRICS[$name]) || self::METRICS[$name][0] !== 'gauge') {
+            return;
+        }
+
+        try {
+            ksort($labels);
+            $field = base64_encode(json_encode($labels, JSON_THROW_ON_ERROR));
+            Redis::connection()->hset($this->key($name), $field, (string) $value);
+        } catch (Throwable) {
+            // Instrumentation must never make an application request fail.
+        }
     }
 
     public function observe(string $name, float $value, array $labels = []): void
@@ -54,13 +70,13 @@ class MetricStore
             $lines[] = '# HELP '.$name.' '.$help;
             $lines[] = '# TYPE '.$name.' '.$type;
 
-            $suffixes = $type === 'histogram'
-                ? ['_bucket', '_sum', '_count']
-                : [''];
+            $suffixes = match ($type) {
+                'histogram' => ['_bucket', '_sum', '_count'],
+                default => [''],
+            };
 
             foreach ($suffixes as $suffix) {
-                $key = $this->key($name.$suffix);
-                $samples = $redis->hgetall($key) ?: [];
+                $samples = $redis->hgetall($this->key($name.$suffix)) ?: [];
 
                 foreach ($samples as $encodedLabels => $value) {
                     $labels = json_decode(base64_decode((string) $encodedLabels), true) ?: [];
