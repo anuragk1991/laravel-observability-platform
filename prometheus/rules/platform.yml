@@ -53,7 +53,16 @@ groups:
           severity: warning
         annotations:
           summary: "Queue jobs are failing"
-          description: "At least one queue job failure per second has been observed over the alert window."
+          description: "Queue job failures have been observed during the last 5 minutes."
+
+      - alert: QueueBacklogGrowing
+        expr: queue_jobs_pending > 100
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Queue backlog is elevated"
+          description: "More than 100 jobs are pending on queue {{ $labels.queue }} for 10 minutes."
 
       - alert: DatabaseQueryLatencyHigh
         expr: |
