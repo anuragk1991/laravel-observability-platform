@@ -73,11 +73,20 @@ done
 [[ "$processed" == true ]] || fail "Queue worker did not publish a processed-job metric"
 printf 'PASS: queue worker processed a job and exported metrics\n'
 
-targets="$(curl --silent --show-error --fail "$PROMETHEUS_URL/api/v1/targets")"
+printf 'Waiting for all expected Prometheus scrape targets...\n'
 for job in laravel node-exporter cadvisor postgres-exporter redis-exporter; do
-    jq -e --arg job "$job" \
-        '.data.activeTargets | any(.labels.job == $job and .health == "up")' \
-        <<<"$targets" >/dev/null || fail "Prometheus target is not healthy: $job"
+    healthy=false
+    for ((attempt = 1; attempt <= 30; attempt++)); do
+        targets="$(curl --silent --show-error --fail "$PROMETHEUS_URL/api/v1/targets")"
+        if jq -e --arg job "$job" \
+            '.data.activeTargets | any(.labels.job == $job and .health == "up")' \
+            <<<"$targets" >/dev/null; then
+            healthy=true
+            break
+        fi
+        sleep 2
+    done
+    [[ "$healthy" == true ]] || fail "Prometheus target is not healthy: $job"
     printf 'PASS: Prometheus target %s is up\n' "$job"
 done
 
