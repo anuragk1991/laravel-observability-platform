@@ -27,6 +27,14 @@ services:
     networks: [backend, monitoring]
     restart: unless-stopped
 
+  worker:
+    extends:
+      service: app
+    command: ["php", "artisan", "queue:work", "redis", "--sleep=1", "--tries=3", "--timeout=90"]
+    depends_on:
+      app:
+        condition: service_started
+
   nginx:
     image: nginx:1.27-alpine
     ports:
