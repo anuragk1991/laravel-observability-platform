@@ -1,6 +1,7 @@
 FROM php:8.3-fpm-alpine
 
-RUN apk add --no-cache \
+RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
+    && apk add --no-cache \
         bash \
         curl \
         git \
@@ -25,7 +26,8 @@ RUN apk add --no-cache \
         xmlwriter \
         zip \
     && pecl install redis \
-    && docker-php-ext-enable redis
+    && docker-php-ext-enable redis \
+    && apk del .build-deps
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
