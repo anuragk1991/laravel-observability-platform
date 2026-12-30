@@ -35,7 +35,7 @@ class RecordHttpMetrics
     private function record(Request $request, int $status, int $startedAt): void
     {
         $route = $request->route();
-        $routeName = is_object($route) && method_exists($route, 'uri')
+        $routeName = $route !== null
             ? $route->uri()
             : 'unmatched';
 
