@@ -129,13 +129,27 @@ To remove local data volumes as well:
 docker compose down --volumes
 ```
 
-## Troubleshooting exercises
+## Integration verification
 
-See [docs/troubleshooting.md](docs/troubleshooting.md) for controlled Redis, PostgreSQL, application and CPU failure exercises, PromQL examples and recovery checks.
+The Docker integration workflow builds and starts the complete stack, generates the application key, runs migrations, checks API and database health, verifies application metrics, dispatches a queue job and confirms worker metrics, checks Prometheus scrape targets, and validates Prometheus and Alertmanager configuration.
+
+Run the same checks locally after starting the stack and applying migrations:
+
+```bash
+bash scripts/smoke-test.sh
+```
+
+## Architecture and operations
+
+See [docs/architecture.md](docs/architecture.md) for topology, design decisions, failure behaviour and security boundaries. See [docs/troubleshooting.md](docs/troubleshooting.md) for controlled Redis, PostgreSQL, application and CPU failure exercises, PromQL examples and recovery checks.
 
 ## Quality checks
 
 GitHub Actions runs Composer validation, dependency installation, Pint style checks, PHPStan/Larastan analysis and PHPUnit tests on pushes and pull requests to `main`.
+
+## Security and contribution
+
+This is a local demonstration stack, not a hardened public deployment. Review [SECURITY.md](SECURITY.md) and [the architecture guide](docs/architecture.md) before exposing any service. Contribution and local quality-check instructions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Engineering principles
 
