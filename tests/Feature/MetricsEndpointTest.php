@@ -10,8 +10,8 @@ class MetricsEndpointTest extends TestCase
 {
     public function test_metrics_endpoint_exposes_prometheus_text_format(): void
     {
-        Redis::shouldReceive('connection')->twice()->andReturn(new FakeMetricsRedis());
-        Queue::shouldReceive('connection')->once()->andReturn(new FakeQueueConnection());
+        Redis::shouldReceive('connection')->twice()->andReturn(new FakeMetricsRedis);
+        Queue::shouldReceive('connection')->once()->andReturn(new FakeQueueConnection);
 
         $response = $this->get('/metrics');
 
