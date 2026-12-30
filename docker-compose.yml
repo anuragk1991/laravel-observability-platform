@@ -35,7 +35,7 @@ services:
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./public:/var/www/html/public:ro
     depends_on: [app]
-    networks: [backend]
+    networks: [backend, monitoring]
     restart: unless-stopped
 
   postgres:
