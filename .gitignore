@@ -17,3 +17,7 @@
 /bootstrap/cache/*.php
 .DS_Store
 .phpunit.cache
+
+.phpstan-cache/
+
+k6-results/
