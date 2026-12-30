@@ -20,17 +20,21 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: bcmath, intl, pdo_sqlite
+          extensions: bcmath, intl, pdo_sqlite, redis
           coverage: none
+          tools: composer:v2
 
       - name: Validate Composer manifest
         run: composer validate --no-check-publish
 
       - name: Install dependencies
-        run: composer install --prefer-dist --no-interaction
+        run: composer install --prefer-dist --no-interaction --no-progress
 
       - name: Check code style
         run: composer lint
+
+      - name: Run static analysis
+        run: composer analyze
 
       - name: Run tests
         run: composer test
